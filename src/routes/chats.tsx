@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Share } from "lucide-react";
+import { LogIn, LogOut, Share } from "lucide-react";
+import { toast } from "sonner";
 import { Monogram } from "@/components/Monogram";
 import { LangToggle, Screen, Wordmark, iconButton, primaryButton } from "@/components/Screen";
+import { SaveNote } from "@/components/SaveNote";
 import { getArtist } from "@/lib/artists";
-import { useFanly } from "@/lib/fanly-store";
+import { signOut, useFanly } from "@/lib/fanly-store";
 import { artistName, fanAlias, useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/chats")({
@@ -23,9 +25,10 @@ export const Route = createFileRoute("/chats")({
 
 
 function Chats() {
-  const { ready, favorite, chats } = useFanly();
+  const { ready, authReady, account, favorite, chats, chatsLoaded } = useFanly();
   const { lang, t } = useT();
   const visible = chats.filter((c) => !c.blocked);
+  const settled = ready && authReady && (account === "none" || chatsLoaded);
   const timeFormat = new Intl.DateTimeFormat(t.timeLocale, { hour: "numeric", minute: "2-digit" });
 
   return (
@@ -34,6 +37,22 @@ function Chats() {
         <Wordmark />
         <div className="flex items-center gap-2">
           <LangToggle />
+          {account === "saved" ? (
+            <button
+              type="button"
+              aria-label={t.signOut}
+              className={iconButton}
+              onClick={() => {
+                signOut().catch(() => toast(t.actionError));
+              }}
+            >
+              <LogOut className="size-[1.125rem] rtl:rotate-180" strokeWidth={1.75} />
+            </button>
+          ) : authReady ? (
+            <Link to="/auth" aria-label={t.signIn} className={iconButton}>
+              <LogIn className="size-[1.125rem] rtl:rotate-180" strokeWidth={1.75} />
+            </Link>
+          ) : null}
           <Link
             to="/share"
             aria-label={t.shareCard}
@@ -47,7 +66,11 @@ function Chats() {
       <main className="flex-1 px-6 pb-36 pt-8">
         <h1 className="font-display text-[1.375rem] font-bold leading-snug">{t.chats}</h1>
 
-        {ready && visible.length === 0 ? (
+        {visible.length > 0 && (account === "guest" || account === "unfinished") ? (
+          <SaveNote className="mt-5" text={t.guestNoteList} />
+        ) : null}
+
+        {!settled ? null : visible.length === 0 ? (
           <p className="mt-6 rounded-3xl border border-dashed px-6 py-14 text-center text-sm leading-loose text-muted-foreground">
             {t.noChats1}
             <br />
@@ -58,7 +81,7 @@ function Chats() {
             {visible.map((chat) => {
               const artist = getArtist(chat.artistId);
               if (!artist) return null;
-              const last = chat.messages.at(-1);
+              const last = chat.last;
               return (
                 <li key={chat.id}>
                   <Link
@@ -75,7 +98,7 @@ function Chats() {
                         </span>
                       </span>
                       <span className="mt-1 block truncate text-sm text-muted-foreground">
-                        {last ? (last.from === "me" ? t.youPrefix(last.text) : last.text) : t.noMessages}
+                        {last ? (last.mine ? t.youPrefix(last.text) : last.text) : t.noMessages}
                       </span>
                     </span>
                     <span dir="ltr" className="self-start pe-1 pt-1.5 text-xs tabular-nums text-muted-foreground">

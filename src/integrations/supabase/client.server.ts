@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 
 // No browser client, module-level configuration, or shared user session.
-function makeClient(keyName: "FANLY_SB_ANON" | "FANLY_SB_SERVICE") {
-  const url = process.env["FANLY_SB_URL"];
+function makeClient(keyName: "FANLY_APP_SB_ANON" | "FANLY_APP_SB_SERVICE") {
+  const url = process.env["FANLY_APP_SB_URL"];
   const key = process.env[keyName];
   if (!url || !key) throw new Error("Service unavailable");
   try {
@@ -27,10 +27,10 @@ function makeClient(keyName: "FANLY_SB_ANON" | "FANLY_SB_SERVICE") {
 
 /** Use exclusively for auth.getUser(accessToken), never data queries. */
 export function getSupabaseAuth() {
-  return makeClient("FANLY_SB_ANON").auth;
+  return makeClient("FANLY_APP_SB_ANON").auth;
 }
 
 /** Service-role data access: call only after authenticating and authorizing. */
 export function getSupabaseAdmin() {
-  return makeClient("FANLY_SB_SERVICE");
+  return makeClient("FANLY_APP_SB_SERVICE");
 }

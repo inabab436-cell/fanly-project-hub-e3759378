@@ -4,6 +4,7 @@ import { ArrowUp, Ban, ChevronRight, Flag } from "lucide-react";
 import { toast } from "sonner";
 import { Monogram } from "@/components/Monogram";
 import { Screen, iconButton, primaryButton } from "@/components/Screen";
+import { SaveNote } from "@/components/SaveNote";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { getArtist } from "@/lib/artists";
-import { blockChat, reportChat, sendMessage, useFanly } from "@/lib/fanly-store";
+import { blockChat, openChat, reportChat, sendMessage, useFanly } from "@/lib/fanly-store";
 import { artistName, fanAlias, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -37,22 +38,37 @@ export const Route = createFileRoute("/chat/$chatId")({
 
 function ChatScreen() {
   const { chatId } = Route.useParams();
-  const { ready, chats, typing } = useFanly();
+  const { authReady, account, userId, chats, chatsLoaded } = useFanly();
   const { lang, t } = useT();
   const navigate = useNavigate();
   const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const chat = chats.find((c) => c.id === chatId && !c.blocked);
   const artist = getArtist(chat?.artistId);
-  const isTyping = typing.includes(chatId);
   const count = chat?.messages.length ?? 0;
+
+  // Load the history, and catch up whenever the fan comes back to the tab.
+  useEffect(() => {
+    if (!userId) return;
+    const load = () => {
+      if (document.visibilityState === "visible") void openChat(chatId).catch(() => undefined);
+    };
+    load();
+    document.addEventListener("visibilitychange", load);
+    window.addEventListener("online", load);
+    return () => {
+      document.removeEventListener("visibilitychange", load);
+      window.removeEventListener("online", load);
+    };
+  }, [chatId, userId]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [count, isTyping]);
+  }, [count]);
 
-  if (!ready) return <Screen>{null}</Screen>;
+  if (!authReady || (userId && !chatsLoaded)) return <Screen>{null}</Screen>;
 
   if (!chat || !artist) {
     return (
@@ -70,9 +86,17 @@ function ChatScreen() {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!draft.trim()) return;
-    sendMessage(chatId, draft);
+    const text = draft.trim();
+    if (!text || sending) return;
+    setSending(true);
     setDraft("");
+    sendMessage(chatId, text)
+      .catch(() => {
+        // Give the words back so nothing typed is lost.
+        setDraft((current) => current || text);
+        toast(t.sendError);
+      })
+      .finally(() => setSending(false));
   }
 
   return (
@@ -108,8 +132,10 @@ function ChatScreen() {
                 className="h-11 rounded-full"
                 disabled={chat.reported}
                 onClick={() => {
-                  reportChat(chatId);
-                  toast(t.reportDone);
+                  reportChat(chatId).then(
+                    () => toast(t.reportDone),
+                    () => toast(t.actionError),
+                  );
                 }}
               >
                 {t.report}
@@ -138,9 +164,13 @@ function ChatScreen() {
               <AlertDialogAction
                 className="h-11 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 onClick={() => {
-                  blockChat(chatId);
-                  toast(t.blockDone);
-                  void navigate({ to: "/chats", replace: true });
+                  blockChat(chatId).then(
+                    () => {
+                      toast(t.blockDone);
+                      void navigate({ to: "/chats", replace: true });
+                    },
+                    () => toast(t.actionError),
+                  );
                 }}
               >
                 {t.block}
@@ -149,6 +179,10 @@ function ChatScreen() {
           </AlertDialogContent>
         </AlertDialog>
       </header>
+
+      {account === "guest" || account === "unfinished" ? (
+        <SaveNote className="mx-3 mt-3" title={t.saveFriend} text={t.guestNote} />
+      ) : null}
 
       <main className="flex-1 overflow-y-auto overscroll-contain px-4 py-5">
         <div className="mb-6 flex justify-center">
@@ -173,15 +207,6 @@ function ChatScreen() {
               </p>
             </li>
           ))}
-          {isTyping ? (
-            <li className="flex rtl:justify-end ltr:justify-start" aria-label={t.typing}>
-              <span className="flex items-center gap-1 rounded-[1.375rem] rounded-bl-md bg-card px-4 py-3.5">
-                <span className="animate-dot size-1.5 rounded-full bg-muted-foreground" />
-                <span className="animate-dot size-1.5 rounded-full bg-muted-foreground [animation-delay:0.2s]" />
-                <span className="animate-dot size-1.5 rounded-full bg-muted-foreground [animation-delay:0.4s]" />
-              </span>
-            </li>
-          ) : null}
         </ol>
         <div ref={endRef} />
       </main>
@@ -199,7 +224,7 @@ function ChatScreen() {
         <button
           type="submit"
           aria-label={t.send}
-          disabled={!draft.trim()}
+          disabled={!draft.trim() || sending}
           className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-30"
         >
           <ArrowUp className="size-5" strokeWidth={2} />

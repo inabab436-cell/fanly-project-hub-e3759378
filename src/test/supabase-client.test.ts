@@ -11,16 +11,16 @@ afterEach(() => {
 
 describe("Supabase server configuration", () => {
   it("fails closed with a generic error when server configuration is missing", () => {
-    vi.stubEnv("FANLY_SB_URL", "");
+    vi.stubEnv("FANLY_APP_SB_URL", "");
     expect(() => getSupabaseAdmin()).toThrow("Service unavailable");
     expect(sdk.createClient).not.toHaveBeenCalled();
   });
 
   it("uses independent nonpersistent clients for authentication and data", () => {
     // Test-only fixtures, never production credentials.
-    vi.stubEnv("FANLY_SB_URL", "https://example.supabase.co");
-    vi.stubEnv("FANLY_SB_ANON", "test-only-anon");
-    vi.stubEnv("FANLY_SB_SERVICE", "test-only-service");
+    vi.stubEnv("FANLY_APP_SB_URL", "https://example.supabase.co");
+    vi.stubEnv("FANLY_APP_SB_ANON", "test-only-anon");
+    vi.stubEnv("FANLY_APP_SB_SERVICE", "test-only-service");
     const auth = { getUser: vi.fn() };
     const admin = { from: vi.fn() };
     sdk.createClient.mockReturnValueOnce({ auth }).mockReturnValueOnce(admin);
@@ -33,8 +33,8 @@ describe("Supabase server configuration", () => {
   });
 
   it("does not expose client initialization details", () => {
-    vi.stubEnv("FANLY_SB_URL", "https://example.supabase.co");
-    vi.stubEnv("FANLY_SB_SERVICE", "test-only-service");
+    vi.stubEnv("FANLY_APP_SB_URL", "https://example.supabase.co");
+    vi.stubEnv("FANLY_APP_SB_SERVICE", "test-only-service");
     sdk.createClient.mockImplementation(() => { throw new Error("internal configuration details"); });
     expect(() => getSupabaseAdmin()).toThrow("Service unavailable");
   });

@@ -10,8 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChatsRouteImport } from './routes/chats'
 import { Route as PickRouteImport } from './routes/pick'
+import { Route as SaveRouteImport } from './routes/save'
 import { Route as ShareRouteImport } from './routes/share'
 import { Route as WaitingRouteImport } from './routes/waiting'
 import { Route as ChatChatIdRouteImport } from './routes/chat.$chatId'
@@ -22,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChatsRoute = ChatsRouteImport.update({
   id: '/chats',
   path: '/chats',
@@ -30,6 +37,11 @@ const ChatsRoute = ChatsRouteImport.update({
 const PickRoute = PickRouteImport.update({
   id: '/pick',
   path: '/pick',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SaveRoute = SaveRouteImport.update({
+  id: '/save',
+  path: '/save',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShareRoute = ShareRouteImport.update({
@@ -55,8 +67,10 @@ const ApiFanlySessionRoute = ApiFanlySessionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/chats': typeof ChatsRoute
   '/pick': typeof PickRoute
+  '/save': typeof SaveRoute
   '/share': typeof ShareRoute
   '/waiting': typeof WaitingRoute
   '/chat/$chatId': typeof ChatChatIdRoute
@@ -64,8 +78,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/chats': typeof ChatsRoute
   '/pick': typeof PickRoute
+  '/save': typeof SaveRoute
   '/share': typeof ShareRoute
   '/waiting': typeof WaitingRoute
   '/chat/$chatId': typeof ChatChatIdRoute
@@ -74,8 +90,10 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/chats': typeof ChatsRoute
   '/pick': typeof PickRoute
+  '/save': typeof SaveRoute
   '/share': typeof ShareRoute
   '/waiting': typeof WaitingRoute
   '/chat/$chatId': typeof ChatChatIdRoute
@@ -85,8 +103,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/chats'
     | '/pick'
+    | '/save'
     | '/share'
     | '/waiting'
     | '/chat/$chatId'
@@ -94,8 +114,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/chats'
     | '/pick'
+    | '/save'
     | '/share'
     | '/waiting'
     | '/chat/$chatId'
@@ -103,8 +125,10 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/auth'
     | '/chats'
     | '/pick'
+    | '/save'
     | '/share'
     | '/waiting'
     | '/chat/$chatId'
@@ -113,8 +137,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   ChatsRoute: typeof ChatsRoute
   PickRoute: typeof PickRoute
+  SaveRoute: typeof SaveRoute
   ShareRoute: typeof ShareRoute
   WaitingRoute: typeof WaitingRoute
   ChatChatIdRoute: typeof ChatChatIdRoute
@@ -130,6 +156,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chats': {
       id: '/chats'
       path: '/chats'
@@ -142,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/pick'
       fullPath: '/pick'
       preLoaderRoute: typeof PickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/save': {
+      id: '/save'
+      path: '/save'
+      fullPath: '/save'
+      preLoaderRoute: typeof SaveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/share': {
@@ -177,8 +217,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   ChatsRoute: ChatsRoute,
   PickRoute: PickRoute,
+  SaveRoute: SaveRoute,
   ShareRoute: ShareRoute,
   WaitingRoute: WaitingRoute,
   ChatChatIdRoute: ChatChatIdRoute,

@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Monogram } from "@/components/Monogram";
 import { Screen, quietButton } from "@/components/Screen";
 import { getArtist } from "@/lib/artists";
-import { startChat, useFanly } from "@/lib/fanly-store";
+import { cancelMatch, findMatch, useFanly } from "@/lib/fanly-store";
 import { artistName, useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/waiting")({
@@ -20,9 +20,8 @@ export const Route = createFileRoute("/waiting")({
   component: Waiting,
 });
 
-/** Demo timing: a pretend fan is found after this many seconds. */
-const MATCH_AFTER = 6;
-const MATCH_AFTER_WIDE = 2;
+/** How often we ask whether another fan has arrived. */
+const ASK_EVERY_MS = 2500;
 
 function Waiting() {
   const { ready, favorite, extras } = useFanly();
@@ -31,7 +30,7 @@ function Waiting() {
   const [elapsed, setElapsed] = useState(0);
   const [wide, setWide] = useState(false);
   const [lineIndex, setLineIndex] = useState<number | null>(null);
-  const matchAt = useRef(MATCH_AFTER);
+  const [failed, setFailed] = useState(false);
   const done = useRef(false);
 
   useEffect(() => {
@@ -47,13 +46,35 @@ function Waiting() {
       void navigate({ to: "/pick", replace: true });
       return;
     }
-    if (elapsed < matchAt.current) return;
-    done.current = true;
     const pool = wide ? [favorite, ...extras] : [favorite];
-    const artistId = pool[Math.floor(Math.random() * pool.length)] ?? favorite;
-    const chatId = startChat(artistId);
-    void navigate({ to: "/chat/$chatId", params: { chatId }, replace: true });
-  }, [ready, favorite, extras, elapsed, wide, navigate]);
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    async function ask() {
+      try {
+        const chatId = await findMatch(pool);
+        if (!active) return;
+        setFailed(false);
+        if (chatId) {
+          done.current = true;
+          void navigate({ to: "/chat/$chatId", params: { chatId }, replace: true });
+          return;
+        }
+      } catch {
+        if (!active) return;
+        setFailed(true);
+      }
+      timer = setTimeout(() => void ask(), ASK_EVERY_MS);
+    }
+    void ask();
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      // Leaving without a match: stop waiting so nobody is paired with an empty seat.
+      if (!done.current) void cancelMatch().catch(() => undefined);
+    };
+  }, [ready, favorite, extras, wide, navigate]);
 
   const artist = getArtist(favorite);
   const name = artist ? artistName(artist, lang) : null;
@@ -66,7 +87,6 @@ function Waiting() {
 
   function widen() {
     setWide(true);
-    matchAt.current = Math.min(matchAt.current, elapsed + MATCH_AFTER_WIDE);
   }
 
   return (
@@ -96,7 +116,7 @@ function Waiting() {
           </p>
 
           <p className="mt-6 min-h-14 max-w-[18rem] text-base leading-relaxed text-foreground/85">
-            {lineIndex === null ? null : t.waitingLines[lineIndex]}
+            {failed ? t.matchError : lineIndex === null ? null : t.waitingLines[lineIndex]}
           </p>
 
           <p className="mt-3 rounded-full bg-card px-4 py-1.5 text-xs text-muted-foreground empty:hidden">

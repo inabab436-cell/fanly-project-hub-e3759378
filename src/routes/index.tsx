@@ -34,7 +34,7 @@ const STEP_STYLES = [
 ] as const;
 
 function Index() {
-  const { chats } = useFanly();
+  const { chats, authReady, account } = useFanly();
   const { t } = useT();
   const hasChats = chats.some((c) => !c.blocked);
   const [side1, center, side2] = HERO_IDS.map((id) => getArtist(id));
@@ -51,6 +51,13 @@ function Index() {
             >
               <MessageCircle aria-hidden="true" className="size-3.5" strokeWidth={2} />
               {t.chats}
+            </Link>
+          ) : authReady && account === "none" ? (
+            <Link
+              to="/auth"
+              className="inline-flex h-9 items-center rounded-xl px-2 text-xs text-muted-foreground transition active:text-foreground"
+            >
+              {t.signIn}
             </Link>
           ) : null}
           <LangToggle />
