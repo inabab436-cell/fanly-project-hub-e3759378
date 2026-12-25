@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChatsRouteImport } from './routes/chats'
+import { Route as PickRouteImport } from './routes/pick'
+import { Route as ShareRouteImport } from './routes/share'
+import { Route as WaitingRouteImport } from './routes/waiting'
+import { Route as ChatChatIdRouteImport } from './routes/chat.$chatId'
+import { Route as ApiFanlySessionRouteImport } from './routes/api/fanly/session'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatsRoute = ChatsRouteImport.update({
+  id: '/chats',
+  path: '/chats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PickRoute = PickRouteImport.update({
+  id: '/pick',
+  path: '/pick',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShareRoute = ShareRouteImport.update({
+  id: '/share',
+  path: '/share',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WaitingRoute = WaitingRouteImport.update({
+  id: '/waiting',
+  path: '/waiting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatChatIdRoute = ChatChatIdRouteImport.update({
+  id: '/chat/$chatId',
+  path: '/chat/$chatId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFanlySessionRoute = ApiFanlySessionRouteImport.update({
+  id: '/api/fanly/session',
+  path: '/api/fanly/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/chats': typeof ChatsRoute
+  '/pick': typeof PickRoute
+  '/share': typeof ShareRoute
+  '/waiting': typeof WaitingRoute
+  '/chat/$chatId': typeof ChatChatIdRoute
+  '/api/fanly/session': typeof ApiFanlySessionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/chats': typeof ChatsRoute
+  '/pick': typeof PickRoute
+  '/share': typeof ShareRoute
+  '/waiting': typeof WaitingRoute
+  '/chat/$chatId': typeof ChatChatIdRoute
+  '/api/fanly/session': typeof ApiFanlySessionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/chats': typeof ChatsRoute
+  '/pick': typeof PickRoute
+  '/share': typeof ShareRoute
+  '/waiting': typeof WaitingRoute
+  '/chat/$chatId': typeof ChatChatIdRoute
+  '/api/fanly/session': typeof ApiFanlySessionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/chats'
+    | '/pick'
+    | '/share'
+    | '/waiting'
+    | '/chat/$chatId'
+    | '/api/fanly/session'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/chats'
+    | '/pick'
+    | '/share'
+    | '/waiting'
+    | '/chat/$chatId'
+    | '/api/fanly/session'
+  id:
+    | '__root__'
+    | '/'
+    | '/chats'
+    | '/pick'
+    | '/share'
+    | '/waiting'
+    | '/chat/$chatId'
+    | '/api/fanly/session'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChatsRoute: typeof ChatsRoute
+  PickRoute: typeof PickRoute
+  ShareRoute: typeof ShareRoute
+  WaitingRoute: typeof WaitingRoute
+  ChatChatIdRoute: typeof ChatChatIdRoute
+  ApiFanlySessionRoute: typeof ApiFanlySessionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chats': {
+      id: '/chats'
+      path: '/chats'
+      fullPath: '/chats'
+      preLoaderRoute: typeof ChatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pick': {
+      id: '/pick'
+      path: '/pick'
+      fullPath: '/pick'
+      preLoaderRoute: typeof PickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/share': {
+      id: '/share'
+      path: '/share'
+      fullPath: '/share'
+      preLoaderRoute: typeof ShareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/waiting': {
+      id: '/waiting'
+      path: '/waiting'
+      fullPath: '/waiting'
+      preLoaderRoute: typeof WaitingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chat/$chatId': {
+      id: '/chat/$chatId'
+      path: '/chat/$chatId'
+      fullPath: '/chat/$chatId'
+      preLoaderRoute: typeof ChatChatIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/fanly/session': {
+      id: '/api/fanly/session'
+      path: '/api/fanly/session'
+      fullPath: '/api/fanly/session'
+      preLoaderRoute: typeof ApiFanlySessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChatsRoute: ChatsRoute,
+  PickRoute: PickRoute,
+  ShareRoute: ShareRoute,
+  WaitingRoute: WaitingRoute,
+  ChatChatIdRoute: ChatChatIdRoute,
+  ApiFanlySessionRoute: ApiFanlySessionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

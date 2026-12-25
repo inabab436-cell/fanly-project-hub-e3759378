@@ -1,0 +1,86 @@
+[
+ {
+  "capability": "code",
+  "source": "github inabab436-cell/fanly-project-hub (TanStack Start, same Lovable template revision)",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "schema",
+  "source": "none in repo (browser-only demo store in src/lib/fanly-store.ts)",
+  "outcome": "not applicable",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "records",
+  "source": "none",
+  "outcome": "not applicable",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "auth identities",
+  "source": "none in app; server-only session check against an external Supabase (FANLY_SB_*) not yet wired to any screen",
+  "outcome": "preserve code",
+  "status": "pending",
+  "next_action": "user decides whether to connect the external Supabase or use Lovable Cloud"
+ },
+ {
+  "capability": "authorization",
+  "source": "src/lib/fanly-access*.ts ownership helpers, unused by screens",
+  "outcome": "preserve code",
+  "status": "verified",
+  "next_action": "none (covered by tests)"
+ },
+ {
+  "capability": "uploaded file bytes",
+  "source": "11 artist portraits referenced as CDN assets of the source Lovable project",
+  "outcome": "blocked",
+  "status": "pending",
+  "next_action": "pointers belong to the source Lovable project and return 404 here; user uploads the 11 portraits; letter monograms shown meanwhile"
+ },
+ {
+  "capability": "external providers",
+  "source": "external Supabase via FANLY_SB_URL / FANLY_SB_ANON / FANLY_SB_SERVICE",
+  "outcome": "preserve",
+  "status": "pending",
+  "next_action": "secrets not set"
+ },
+ {
+  "capability": "public endpoints, callbacks, webhooks",
+  "source": "GET /api/fanly/session",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none (returns 401 without a session)"
+ },
+ {
+  "capability": "schedules",
+  "source": "none",
+  "outcome": "not applicable",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "secrets",
+  "source": "FANLY_SB_URL, FANLY_SB_ANON, FANLY_SB_SERVICE (names only)",
+  "outcome": "request when needed",
+  "status": "pending",
+  "next_action": "user adds them if the external Supabase is kept"
+ },
+ {
+  "capability": "cutover",
+  "source": "none",
+  "outcome": "not applicable",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "verification",
+  "source": "tests + browser",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "tests pass (15); home → pick → waiting → chat exercised in browser at 390x844"
+ }
+]
